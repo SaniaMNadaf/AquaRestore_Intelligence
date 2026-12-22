@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import {
   api,
   apiErrorMessage,
@@ -155,7 +155,12 @@ function ResearchWorkspacePage() {
   const [waterBodies, setWaterBodies] = useState<WaterBody[]>([])
   const [waterBodyId, setWaterBodyId] = useState<number | null>(null)
   const [activities, setActivities] = useState<RestorationActivity[]>([])
-  const [tab, setTab] = useState<WorkspaceTab>('observations')
+  const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedTab = searchParams.get('tab')
+  const tab: WorkspaceTab = requestedTab === 'comparison' || requestedTab === 'analysis' || requestedTab === 'observations'
+    ? requestedTab : location.pathname === '/intelligence' ? 'analysis' : 'observations'
+  const setTab = (value: WorkspaceTab) => setSearchParams({ tab: value })
   const [loading, setLoading] = useState(() => Boolean(user))
   const [error, setError] = useState<string | null>(null)
   const canWriteObservations =
@@ -1018,7 +1023,7 @@ function ComparisonWorkspace({
   const [activityId, setActivityId] = useState<number | ''>('')
   const [filters, setFilters] = useState(emptyComparisonFilters)
   const [result, setResult] = useState<ComparisonResponse | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {

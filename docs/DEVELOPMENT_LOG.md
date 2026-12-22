@@ -293,3 +293,16 @@ Status: Frontend build/lint passed and the actual WebGL scene was rendered and i
 - No elevation model or architectural-height data; terrain, tree instances, road widths and untagged building heights are illustrative.
 - Live API authentication, CORS, writes, analysis and restoration-comparison workflows need verification with the backend running and valid role accounts.
 - The recovery assessment engine, verified environmental datasets and frontend-specific automated tests remain pending.
+
+
+## 22 December 2026 — Guided lake experience (review branch)
+
+- User rejected the sparse flat-looking first Three.js scene. Preserve the existing geometry and backend-connected research/auth/restoration code; improve the lake visit rather than changing data.
+- Branch `experience/immersive-lake`: redesign landing and Explore as a guided five-stop journey, plus free exploration, camera reset, direct water selection and keyboard-operable navigation controls. Retain the geographic map at `/map`.
+- Added a procedural reflection environment, water ripple normals, greener terrain materials, camera interruption on user navigation, and camera-facing scene labels. This is illustrative rendering; no satellite imagery, verified elevations, additional actual buildings or environmental records were added.
+- Increased workspace and navigation text/control sizing for usability. No runtime dependencies, backend or database changes.
+- Review status: source edits only; production build/lint and live desktop/mobile interaction checks remain pending on the developer machine. Do not merge until those checks are completed.
+- User confirmed the GitHub repository is intentionally public.
+
+## 22 December 2026 — 2D frontend pivot
+User rejected the 3D direction due to time and usability. The guided 3D review branch built successfully on Windows (4.07 s; a large chunk warning). A second Vite start hit an existing server lock. Replaced active 3D landing and explorer with a lightweight 2D lake overview, direct evidence links, a bounded optional map, consistent navigation and more legible data-workspace styles. Fixed the comparison form's initial busy state, and made analysis/comparison direct links select the relevant workspace tab. No new dependencies, environmental data, backend/auth/database changes. Build, lint and live visual verification of the new 2D version remain pending.

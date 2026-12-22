@@ -23,6 +23,7 @@ function App() {
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/explore" element={<LakeExplorerPage />} />
+                <Route path="/map" element={<LakeExplorerPage />} />
                 <Route path="/intelligence" element={<ResearchWorkspacePage />} />
                 <Route path="/research" element={<ResearchWorkspacePage />} />
                 <Route path="/restoration" element={<RestorationPage />} />

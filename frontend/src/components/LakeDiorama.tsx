@@ -1,4 +1,4 @@
-import { OrbitControls, Text } from '@react-three/drei'
+import { Billboard, Environment, Lightformer, OrbitControls, Text } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
@@ -46,23 +46,23 @@ const apmcPosition = apmcFeature
 
 const topicFocus: Record<DioramaTopic, { offset: Point3; target: Point3 }> = {
   overview: {
-    offset: [11, 15, 17],
+    offset: [9.5, 13.5, 15.8],
     target: [0, 0.12, 0],
   },
   lake: {
-    offset: [5.2, 6.2, 7.4],
+    offset: [5.1, 5.7, 8.2],
     target: [LAKE_REFERENCE_SCENE_POSITION[0], 0.2, LAKE_REFERENCE_SCENE_POSITION[1]],
   },
   surroundings: {
-    offset: [5.8, 7.6, 8.4],
+    offset: [4.7, 5.6, 6.4],
     target: [apmcPosition[0], 0.17, apmcPosition[1]],
   },
   water: {
-    offset: [-5.4, 5.7, 7.2],
+    offset: [-4.3, 3.1, 6.2],
     target: [LAKE_REFERENCE_SCENE_POSITION[0], 0.2, LAKE_REFERENCE_SCENE_POSITION[1]],
   },
   restoration: {
-    offset: [6.6, 5.3, -7.8],
+    offset: [6.1, 4.9, -7.2],
     target: [LAKE_REFERENCE_SCENE_POSITION[0], 0.2, LAKE_REFERENCE_SCENE_POSITION[1]],
   },
   history: {
@@ -245,8 +245,8 @@ function makeTerrainGeometry() {
   )
   const position = geometry.getAttribute('position')
   const colors: number[] = []
-  const low = new THREE.Color('#747c62')
-  const high = new THREE.Color('#a59b78')
+  const low = new THREE.Color('#4f7256')
+  const high = new THREE.Color('#b5b08a')
 
   for (let index = 0; index < position.count; index += 1) {
     const x = position.getX(index)
@@ -257,7 +257,7 @@ function makeTerrainGeometry() {
     const patch =
       0.3 +
       (Math.sin(x * 0.42) * Math.cos(z * 0.31) + 1) * 0.16 +
-      height * 0.2
+      height * 0.2 + Math.sin(x * 7.1 + z * 3.8) * Math.cos(z * 8.2 - x * 4.3) * 0.035
     const color = low.clone().lerp(high, THREE.MathUtils.clamp(patch, 0, 0.75))
     colors.push(color.r, color.g, color.b)
   }
@@ -472,7 +472,7 @@ function Terrain() {
   )
 }
 
-function LakeWater() {
+function LakeWater({ onSelect }: { onSelect: () => void }) {
   const materialRef = useRef<{ value: number } | null>(null)
   const reducedMotion = useRef(false)
   const geometry = useMemo(() => {
@@ -483,13 +483,12 @@ function LakeWater() {
   }, [])
   const material = useMemo(() => {
     const water = new THREE.MeshPhysicalMaterial({
-      color: '#4f8993',
-      roughness: 0.23,
-      metalness: 0.08,
-      clearcoat: 0.86,
-      clearcoatRoughness: 0.19,
-      transparent: true,
-      opacity: 0.94,
+      color: '#235b61',
+      roughness: 0.31,
+      metalness: 0.24,
+      clearcoat: 1,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.2,
     })
 
     water.onBeforeCompile = (shader) => {
@@ -497,17 +496,33 @@ function LakeWater() {
       materialRef.current = shader.uniforms.uTime
       shader.vertexShader = shader.vertexShader.replace(
         '#include <common>',
-        '#include <common>\nuniform float uTime;',
+        '#include <common>\nuniform float uTime;\nvarying vec2 vLakeUV;',
       )
       shader.vertexShader = shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+         vLakeUV = position.xy;
          float waveA = sin(position.x * 1.7 + uTime * 0.42) * 0.005;
          float waveB = cos(position.y * 1.35 - uTime * 0.3) * 0.004;
          transformed.z += waveA + waveB;`,
       )
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <common>',
+        '#include <common>\nuniform float uTime;\nvarying vec2 vLakeUV;',
+      ).replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+         float a = sin(vLakeUV.x * 58. + vLakeUV.y * 22. + uTime * 0.8);
+         float b = sin(vLakeUV.y * 44. - vLakeUV.x * 29. - uTime * 0.55);
+         normal = normalize(normal + vec3(a * 0.085, b * 0.07, 0.));`,
+      ).replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+         float ripples = sin(vLakeUV.x * 43. + sin(vLakeUV.y * 19.) * 0.8 + uTime * 0.4);
+         diffuseColor.rgb *= 0.96 + ripples * 0.025;`,
+      )
     }
-    water.customProgramCacheKey = () => 'aquarestore-osm-lake-water-v1'
+    water.customProgramCacheKey = () => 'aquarestore-osm-lake-water-v2'
     return water
   }, [])
 
@@ -535,6 +550,7 @@ function LakeWater() {
     <mesh
       geometry={geometry}
       material={material}
+      onClick={(event) => { event.stopPropagation(); onSelect() }}
       position={[0, waterLevel, 0]}
       rotation={[-Math.PI / 2, 0, 0]}
       receiveShadow
@@ -674,7 +690,7 @@ function MappedRoads() {
 function WetlandVegetation() {
   const meshRef = useRef<THREE.InstancedMesh>(null)
   const placements = useMemo(() => wetlandPlants(), [])
-  const geometry = useMemo(() => new THREE.ConeGeometry(0.035, 0.13, 5), [])
+  const geometry = useMemo(() => new THREE.IcosahedronGeometry(0.048, 1), [])
   const material = useMemo(
     () => new THREE.MeshStandardMaterial({ color: '#667a51', roughness: 0.95 }),
     [],
@@ -688,7 +704,8 @@ function WetlandVegetation() {
     placements.forEach(([x, y, z], index) => {
       dummy.position.set(x, y, z)
       dummy.rotation.y = index * 2.399
-      dummy.scale.setScalar(0.68 + ((index * 17) % 7) * 0.07)
+      const scale = 0.72 + ((index * 17) % 7) * 0.09
+      dummy.scale.set(scale, scale * 1.7, scale)
       dummy.updateMatrix()
       mesh.setMatrixAt(index, dummy.matrix)
     })
@@ -728,9 +745,10 @@ type CameraRigProps = {
   activeTopic: DioramaTopic
   controls: RefObject<OrbitControlsImpl | null>
   resetRevision: number
+  interrupted: RefObject<boolean>
 }
 
-function CameraRig({ activeTopic, controls, resetRevision }: CameraRigProps) {
+function CameraRig({ activeTopic, controls, resetRevision, interrupted }: CameraRigProps) {
   const moving = useRef(true)
   const destination = useRef({
     camera: new THREE.Vector3(),
@@ -739,6 +757,7 @@ function CameraRig({ activeTopic, controls, resetRevision }: CameraRigProps) {
   const { camera } = useThree()
 
   useEffect(() => {
+    interrupted.current = false
     const focus = topicFocus[activeTopic]
     destination.current.target.set(...focus.target)
     destination.current.camera.set(
@@ -754,10 +773,10 @@ function CameraRig({ activeTopic, controls, resetRevision }: CameraRigProps) {
     } else {
       moving.current = true
     }
-  }, [activeTopic, camera, controls, resetRevision])
+  }, [activeTopic, camera, controls, resetRevision, interrupted])
 
   useFrame((_, delta) => {
-    if (!moving.current) return
+    if (!moving.current || interrupted.current) return
     const amount = 1 - Math.exp(-2.1 * delta)
     camera.position.lerp(destination.current.camera, amount)
 
@@ -814,6 +833,7 @@ function SceneHotspot({
           roughness={0.46}
         />
       </mesh>
+      <Billboard position={[0, 0.13, 0]}>
       <Text
         anchorX="center"
         anchorY="bottom"
@@ -821,10 +841,10 @@ function SceneHotspot({
         fontSize={0.19}
         outlineColor="#183a31"
         outlineWidth={0.006}
-        position={[0, 0.13, 0]}
       >
         {label}
       </Text>
+      </Billboard>
     </group>
   )
 }
@@ -844,6 +864,7 @@ function DioramaScene({
   resetRevision,
 }: LakeDioramaProps) {
   const controls = useRef<OrbitControlsImpl | null>(null)
+  const interrupted = useRef(false)
   const lakePosition: Point3 = [
     LAKE_REFERENCE_SCENE_POSITION[0],
     waterLevel + 0.12,
@@ -857,17 +878,25 @@ function DioramaScene({
 
   return (
     <>
-      <color attach="background" args={['#202a25']} />
-      <fog attach="fog" args={['#202a25', 17, 34]} />
-      <hemisphereLight args={['#e2e9df', '#354238', 1.55]} />
+      <color attach="background" args={['#b9c8bd']} />
+      <fog attach="fog" args={['#b9c8bd', 35, 68]} />
+      <Environment resolution={128} frames={1}>
+        <Lightformer form="rect" intensity={2.5} color="#fff5df" position={[0, 9, 2]} scale={[14, 12, 1]} rotation-x={Math.PI / 2} />
+        <Lightformer form="rect" intensity={1.5} color="#c9e5ef" position={[-8, 4, -4]} scale={[15, 8, 1]} />
+      </Environment>
+      <hemisphereLight args={['#dfe9df', '#394e3d', 1.05]} />
       <directionalLight
         castShadow
         color="#f2dfbd"
-        intensity={3.1}
+        intensity={2.2}
         position={[-7, 12, 8]}
         shadow-bias={-0.00015}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
+        shadow-camera-left={-10}
+        shadow-camera-right={10}
+        shadow-camera-top={10}
+        shadow-camera-bottom={-10}
       />
       <ambientLight intensity={0.34} />
 
@@ -875,7 +904,7 @@ function DioramaScene({
       <Terrain />
       <MappedAreas />
       <MappedRoads />
-      <LakeWater />
+      <LakeWater onSelect={() => onTopicChange('lake')} />
       <MappedLakeOutline />
       <MappedBuildings />
       <WetlandVegetation />
@@ -899,13 +928,15 @@ function DioramaScene({
         activeTopic={activeTopic}
         controls={controls}
         resetRevision={resetRevision}
+        interrupted={interrupted}
       />
       <OrbitControls
         ref={controls}
         enableDamping
         dampingFactor={0.08}
         enablePan
-        maxDistance={26}
+        onStart={() => { interrupted.current = true }}
+        maxDistance={30}
         maxPolarAngle={Math.PI * 0.47}
         minDistance={4.2}
         makeDefault
@@ -926,7 +957,7 @@ function LakeDiorama({
       aria-label="Interactive three-dimensional Dalavai Lake diorama"
       camera={{ position: [9.5, 10.8, 13.5], fov: 36, near: 0.1, far: 80 }}
       className="diorama-canvas"
-      dpr={[1, 1.45]}
+      dpr={[1, 1.5]}
       fallback={
         <div className="diorama-fallback">
           WebGL is unavailable in this browser. Open the secondary geographic

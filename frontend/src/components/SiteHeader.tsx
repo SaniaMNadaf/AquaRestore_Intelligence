@@ -20,18 +20,18 @@ function SiteHeader() {
             strokeWidth="1.7"
           />
         </svg>
-        <span className="brand-name">AquaRestore</span>
+        <span className="brand-name">AquaRestore <small>INTELLIGENCE</small></span>
       </NavLink>
 
       <nav aria-label="Primary navigation" className="floating-navigation">
         <NavLink className="floating-link" end to="/">
-          Home
+          Overview
         </NavLink>
         <NavLink className="floating-link" to="/explore">
-          Explore
+          Lake map
         </NavLink>
         <NavLink className="floating-link" to="/intelligence">
-          Intelligence
+          Water quality
         </NavLink>
         <NavLink className="floating-link" to="/restoration">
           Restoration
