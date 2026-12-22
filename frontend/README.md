@@ -1,9 +1,7 @@
 # AquaRestore Intelligence frontend
 
 React, TypeScript and Vite application for geographically grounded exploration
-of Dalavai Lake, Mysuru. The landing page is a Three.js / React Three Fiber
-diorama. The existing Leaflet explorer remains available as a secondary
-geographic view.
+of Dalavai Lake, Mysuru. The landing page is a lightweight 2D overview with a mapped boundary graphic and direct access to evidence workflows. The Leaflet explorer is optional.
 
 ## Run and verify
 
@@ -23,7 +21,7 @@ expects the frontend origin `http://localhost:5173`. The API must be running
 for authenticated records to load. Network, authentication and API validation
 errors are shown in the workspace rather than replaced with local data.
 
-The diorama does not need a paid imagery key. The `/map` Leaflet route can
+The overview does not need an imagery key. The `/explore` and `/map` Leaflet routes can
 use MapTiler Satellite with an optional restricted browser key:
 
 1. Create a key at [MapTiler Cloud](https://cloud.maptiler.com/account/keys/).
@@ -38,9 +36,8 @@ before public deployment; do not bulk-download, prefetch, or archive tiles.
 
 ## Routes and connected features
 
-- `/` — guided Three.js journey with five topic stops, free exploration, camera reset and contextual links into the evidence workspace.
-- `/explore` — opens the same 3D journey at the lake stop.
-- `/map` — secondary Leaflet map with layer toggle, OSM lake outline, direct geographic navigation and location selection.
+- `/` — 2D lake overview with a mapped outline and direct links to analysis, restoration, comparison and research.
+- `/explore` and `/map` — optional Leaflet map with layer toggle, OSM outline, direct geographic navigation and point selection.
 - `/sign-in` — FastAPI JWT sign-in; the token is kept in `sessionStorage` and
   removed on sign-out.
 - `/intelligence` and `/research` — authenticated water-body selection,
@@ -62,6 +59,8 @@ health scores, predictions or causal conclusions are supplied by the
 frontend.
 
 ## Geographic source and limitations
+
+The old 3D prototype remains in source history and unused components; it is no longer loaded by the active routes. The following cache and terrain notes describe that prototype.
 
 - Mapped reference: `12.2539° N, 76.6549° E`; it is a lake reference point,
   not a monitoring station.
