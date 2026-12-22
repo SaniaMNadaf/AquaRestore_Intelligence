@@ -1,97 +1,60 @@
-import { ArrowDown, ArrowLeft, ArrowRight, Compass, Droplets, History, Map, RotateCcw, Sprout, Waves } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRight, MapPin, Droplets, Sprout, FlaskConical, History, Map, LockKeyhole } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import LakeDiorama, { type DioramaTopic } from '../components/LakeDiorama'
-import { DALAVAI_BOUNDARY_SOURCE } from '../data/dalavaiBoundary'
-import { OSM_SURROUNDINGS } from '../data/dioramaGeography'
+import { useAuth } from '../auth/useAuth'
+import { DALAVAI_BOUNDARY, DALAVAI_BOUNDARY_SOURCE } from '../data/dalavaiBoundary'
 
-const stops = [
-  { id: 'lake', label: 'The lake', icon: Waves, title: 'Follow the shoreline.', detail: 'Discover the mapped shape of Dalavai Lake in southern Mysuru. Rotate around the lake to see how the water sits within its surroundings.', link: '/map', action: 'View geographic map' },
-  { id: 'surroundings', label: 'Surroundings', icon: Compass, title: 'Water meets the city.', detail: 'Explore mapped roads, waterways and land use. The surrounding geometry is based on available OpenStreetMap features; missing buildings are not reconstructed.', link: '/map', action: 'Explore mapped area' },
-  { id: 'water', label: 'Water quality', icon: Droplets, title: 'Look beneath the surface.', detail: 'Water quality is understood through recorded observations, not the colour of this visualization. Explore measured parameters, dates and their sources.', link: '/intelligence', action: 'View water quality' },
-  { id: 'restoration', label: 'Restoration', icon: Sprout, title: 'Track restoration work.', detail: 'Follow documented activities, their status and evidence. Compare observations around recorded activity dates without assuming causation.', link: '/restoration', action: 'View activities' },
-  { id: 'history', label: 'Lake history', icon: History, title: 'Understand change over time.', detail: 'Compare compatible observations across recorded periods. Where data is missing, the workspace explains what cannot yet be concluded.', link: '/research', action: 'Compare records' },
-] as const satisfies ReadonlyArray<{ id: DioramaTopic; label: string; icon: typeof Waves; title: string; detail: string; link: string; action: string }>
+const north = Math.max(...DALAVAI_BOUNDARY.map(([lat]) => lat))
+const west = Math.min(...DALAVAI_BOUNDARY.map(([, lon]) => lon))
+const outline = DALAVAI_BOUNDARY.map(([lat, lon]) =>
+  `${((lon - west) * 18000 * Math.cos(12.2539 * Math.PI / 180) + 48).toFixed(1)},${((north - lat) * 18000 + 25).toFixed(1)}`,
+).join(' ')
 
-const osmExtractUrl = `${OSM_SURROUNDINGS.sourceUrl}?bbox=${OSM_SURROUNDINGS.bounds.west},${OSM_SURROUNDINGS.bounds.south},${OSM_SURROUNDINGS.bounds.east},${OSM_SURROUNDINGS.bounds.north}`
+const tools = [
+  { icon: Droplets, title: 'Water quality', detail: 'View measured parameters, statistics and time series.', to: '/intelligence', label: 'View analysis' },
+  { icon: Sprout, title: 'Restoration', detail: 'Track documented activities, dates and evidence.', to: '/restoration', label: 'View activities' },
+  { icon: History, title: 'Historical comparison', detail: 'Compare compatible observations across two periods.', to: '/research?tab=comparison', label: 'Compare periods' },
+  { icon: FlaskConical, title: 'Research workspace', detail: 'Browse observations and manage records with authorized access.', to: '/research', label: 'Open workspace' },
+]
 
-function LandingPage({ initialTopic = 'overview' }: { initialTopic?: DioramaTopic }) {
-  const [topic, setTopic] = useState<DioramaTopic>(initialTopic)
-  const [resetRevision, setResetRevision] = useState(0)
-  const [freeView, setFreeView] = useState(false)
-  const activeIndex = stops.findIndex((step) => step.id === topic)
-  const step = stops[activeIndex]
-
-  const selectTopic = (next: DioramaTopic) => {
-    setFreeView(false)
-    setTopic(next)
-    setResetRevision((revision) => revision + 1)
-  }
-
+export default function LandingPage() {
+  const { user, loading } = useAuth()
   return (
-    <section className={`lake-journey ${freeView ? 'is-free-view' : ''}`} aria-label="Dalavai Lake virtual exploration">
-      <div className="journey-stage">
-        <LakeDiorama activeTopic={topic} onTopicChange={selectTopic} resetRevision={resetRevision} />
-        <div className="journey-stage-label">
-          <span className="journey-location"><Compass aria-hidden="true" /> Mysuru, Karnataka</span>
-          <span>Illustrative 3D reconstruction</span>
-        </div>
-        <div className="journey-tools" role="group" aria-label="Scene controls">
-          <span>Drag to orbit · Scroll or pinch to zoom</span>
-          <button type="button" onClick={() => selectTopic(topic)} title="Reset camera" aria-label="Reset camera"><RotateCcw aria-hidden="true" /></button>
-          <button type="button" onClick={() => setFreeView((value) => !value)} aria-pressed={freeView}>{freeView ? 'Show guide' : 'Free explore'}</button>
-        </div>
+    <div className="field-home">
+      <div className="field-heading">
+        <div><p className="field-location"><MapPin size={16} aria-hidden="true" /> Mysuru · Karnataka, India</p><h1>Dalavai Lake</h1><p>Water quality, restoration and environmental research in one place.</p></div>
+        <Link className="field-button secondary" to="/explore"><Map size={18} aria-hidden="true" /> Explore lake map</Link>
       </div>
-
-      {!freeView && (
-        <div className="journey-story">
-          <div className="journey-story-inner" key={topic}>
-            <div className="journey-place"><span className="journey-place-dot" /> Dalavayi Kere · Karnataka</div>
-            {step ? (
-              <>
-                <button className="journey-back" onClick={() => selectTopic('overview')} type="button"><ArrowLeft aria-hidden="true" /> Overview</button>
-                <h1>{step.title}</h1>
-                <p>{step.detail}</p>
-                <Link className="journey-action" to={step.link}>{step.action}<ArrowRight aria-hidden="true" /></Link>
-              </>
-            ) : (
-              <>
-                <h1>Dalavai<br /><em>Lake.</em></h1>
-                <p>Explore the landscape of a living lake and discover the evidence behind its environmental condition and restoration.</p>
-                <button type="button" className="journey-action" onClick={() => selectTopic('lake')}>Begin exploration <ArrowRight aria-hidden="true" /></button>
-                <Link className="journey-map-link" to="/map"><Map aria-hidden="true" /> Open geographic map</Link>
-              </>
-            )}
-          </div>
-          <div className="journey-guide">
-            <span className="journey-guide-label">Choose a stop <ArrowDown aria-hidden="true" /></span>
-            <p className="journey-guide-note">Follow the guided route or explore the scene freely.</p>
-          </div>
+      <section className="field-hero" aria-label="Lake overview">
+        <div className="field-hero-copy">
+          <p className="field-kicker">LAKE INTELLIGENCE</p>
+          <h2>Understand the lake.<br />Track its recovery.</h2>
+          <p>Investigate environmental observations, follow restoration work and compare changes using documented evidence.</p>
+          <Link className="field-button" to="/intelligence">View water quality <ArrowRight size={19} aria-hidden="true" /></Link>
         </div>
-      )}
-
-      {!freeView && (
-        <nav className="journey-dock" aria-label="Lake exploration stops">
-          <div className="journey-stops">
-            {stops.map(({ id, label, icon: Icon }) => (
-              <button type="button" key={id} aria-current={id === topic ? 'step' : undefined} onClick={() => selectTopic(id)} className={id === topic ? 'is-selected' : ''}>
-                <Icon aria-hidden="true" /><span>{label}</span>
-              </button>
-            ))}
-          </div>
-          <div className="journey-arrows">
-            <button type="button" title="Previous stop" aria-label="Previous stop" disabled={activeIndex < 0} onClick={() => selectTopic(activeIndex === 0 ? 'overview' : stops[activeIndex - 1].id)}><ArrowLeft aria-hidden="true" /></button>
-            <button type="button" title="Next stop" aria-label="Next stop" disabled={activeIndex === stops.length - 1} onClick={() => selectTopic(stops[activeIndex + 1].id)}><ArrowRight aria-hidden="true" /></button>
-          </div>
-        </nav>
-      )}
-
-      <footer className="journey-attribution">
-        <span>Mapped geometry, estimated terrain and materials. Not live imagery or measured conditions.</span>
-        <span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors · ODbL</a> · <a href={osmExtractUrl} target="_blank" rel="noreferrer">Data extract</a> · <a href={DALAVAI_BOUNDARY_SOURCE.url} target="_blank" rel="noreferrer">Lake outline</a></span>
-      </footer>
-    </section>
+        <div className="field-figure">
+          <svg viewBox="0 0 235 270" role="img" aria-label="Dalavai Lake mapped shoreline shape, north up">
+            <defs><pattern id="atlas-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#a9d4cf" strokeOpacity=".17" strokeWidth=".7" /></pattern></defs>
+            <rect width="235" height="270" fill="url(#atlas-grid)" />
+            <polygon points={outline} fill="#65c4c5" fillOpacity=".72" stroke="#c0f1e9" strokeWidth="1.5" strokeLinejoin="round"/>
+            <path d="M210 44V18M205 25L210 18L215 25" fill="none" stroke="#e2f4ef" strokeWidth="1.5" />
+            <text x="210" y="12" fill="#e2f4ef" textAnchor="middle" fontSize="10">N</text>
+          </svg>
+          <div className="field-figure-caption"><strong>Dalavayi Kere</strong><span>12.2539° N · 76.6549° E</span><a href={DALAVAI_BOUNDARY_SOURCE.url} target="_blank" rel="noreferrer">Mapped outline · © OpenStreetMap contributors</a></div>
+        </div>
+      </section>
+      <div className="field-content">
+        <section className="field-tools"><h2>Explore the evidence</h2><div className="field-tool-grid">
+          {tools.map(({ icon: Icon, title, detail, to, label }) => <Link key={title} to={to} className="field-tool"><span className="field-icon"><Icon size={22} aria-hidden="true" /></span><h3>{title}</h3><p>{detail}</p><span className="field-tool-link">{label}<ArrowRight size={16} aria-hidden="true" /></span></Link>)}
+        </div></section>
+        <aside className="field-evidence">
+          <LockKeyhole size={23} aria-hidden="true" />
+          <h2>{loading ? 'Checking access…' : user ? 'Your workspace' : 'Access lake records'}</h2>
+          <p>{user ? `Signed in as ${user.name}. Your account permissions determine which records you can edit.` : 'Sign in to retrieve actual readings and restoration records. The public overview does not show measured conditions.'}</p>
+          <Link className="field-button secondary" to={user ? '/research' : '/sign-in'}>{user ? 'Go to workspace' : 'Sign in'}<ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="field-evidence-note"><strong>About the evidence</strong><p>Mapped outline is not a surveyed current shoreline. Lake health and restoration effects require verified measurements.</p></div>
+        </aside>
+      </div>
+      <footer className="field-footer">AquaRestore Intelligence <span>Dalavai Lake pilot study</span></footer>
+    </div>
   )
 }
-
-export default LandingPage
