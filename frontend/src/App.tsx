@@ -21,8 +21,8 @@ function App() {
           <main id="main-content">
             <Suspense fallback={<div className="route-loading" role="status">Loading view…</div>}>
               <Routes>
-                <Route path="/" element={<LandingPage key="home" />} />
-                <Route path="/explore" element={<LandingPage key="explore" initialTopic="lake" />} />
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/explore" element={<LakeExplorerPage />} />
                 <Route path="/map" element={<LakeExplorerPage />} />
                 <Route path="/intelligence" element={<ResearchWorkspacePage />} />
                 <Route path="/research" element={<ResearchWorkspacePage />} />
