@@ -1,224 +1,31 @@
-import { Crosshair, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft, RotateCcw, MapPin, ArrowRight } from 'lucide-react'
 import GeographicMap from '../components/GeographicMap'
-import MapLayerControl from '../components/MapLayerControl'
-import {
-  DALAVAI_REFERENCE,
-  PLACE_ANCHORS,
-  type JourneyStop,
-  type MapLayer,
-} from '../data/geography'
+import { DALAVAI_REFERENCE, PLACE_ANCHORS, type JourneyStop, type MapLayer } from '../data/geography'
 import { DALAVAI_BOUNDARY_SOURCE } from '../data/dalavaiBoundary'
 import { SATELLITE_AVAILABLE } from '../data/mapConfig'
 
-type InformationPanel = 'lake' | 'observations' | 'restoration'
-
-const CAMERA_STOPS: JourneyStop[] = [
-  'india',
-  'karnataka',
-  'mysuru',
-  'lake',
-]
-
-function LakeExplorerPage() {
+export default function LakeExplorerPage() {
   const [stage, setStage] = useState<JourneyStop>('lake')
-  const [layer, setLayer] = useState<MapLayer>(
-    SATELLITE_AVAILABLE ? 'satellite' : 'street',
-  )
+  const [layer, setLayer] = useState<MapLayer>(SATELLITE_AVAILABLE ? 'satellite' : 'street')
   const [boundaryVisible, setBoundaryVisible] = useState(true)
-  const [activePanel, setActivePanel] = useState<InformationPanel>('lake')
-  const [selectedLocation, setSelectedLocation] = useState<
-    [number, number] | null
-  >(null)
-
-  const selectPanel = (panel: InformationPanel) => () => setActivePanel(panel)
-
-  return (
-    <section aria-label="Dalavai Lake geographic explorer" className="map-experience">
-      <GeographicMap
-        boundaryVisible={boundaryVisible}
-        className="explorer-map"
-        layer={layer}
-        onLocationSelect={setSelectedLocation}
-        selectedLocation={selectedLocation}
-        stage={stage}
-      />
-      <div aria-hidden="true" className="map-edge-shade" />
-
-      <div className="explorer-tools">
-        <MapLayerControl layer={layer} onChange={setLayer} />
-        <button
-          aria-pressed={boundaryVisible}
-          className="map-tool-button"
-          onClick={() => setBoundaryVisible((visible) => !visible)}
-          type="button"
-        >
-          <span className="boundary-swatch" aria-hidden="true" />
-          <span>OSM lake outline</span>
-        </button>
-        <button
-          className="map-tool-button"
-          onClick={() => {
-            setStage('lake')
-            setSelectedLocation(null)
-          }}
-          type="button"
-        >
-          <RotateCcw aria-hidden="true" />
-          <span>Reset camera</span>
-        </button>
-        <Link className="map-tool-button" to="/">
-          <Crosshair aria-hidden="true" />
-          <span>Geographic overview</span>
-        </Link>
-        <span className="map-provider-label" role="status">
-          {layer === 'satellite' ? 'MapTiler satellite' : 'OSM street-map fallback'}
-        </span>
-      </div>
-
-      <nav aria-label="Direct geographic navigation" className="camera-rail">
-        {CAMERA_STOPS.map((stop, index) => (
-          <button
-            aria-current={stage === stop ? 'location' : undefined}
-            className="camera-stop"
-            key={stop}
-            onClick={() => setStage(stop)}
-            type="button"
-          >
-            <span className="camera-stop-number">0{index + 1}</span>
-            <span>{PLACE_ANCHORS[stop].label}</span>
-          </button>
-        ))}
-      </nav>
-
-      <aside aria-label="Lake and data information" className="lake-panel">
-        <div className="lake-panel-topline">
-          <span className="lake-panel-index">DALAVAI / 01</span>
-          <span className="lake-data-status">Records in workspace</span>
+  const [selectedLocation, setSelectedLocation] = useState<[number, number] | null>(null)
+  const [revision, setRevision] = useState(0)
+  return <div className="field-home field-map-page">
+    <Link to="/" className="field-back"><ArrowLeft size={16} aria-hidden="true" /> Overview</Link>
+    <div className="field-heading"><div><p className="field-location"><MapPin size={16} aria-hidden="true" /> Mysuru, Karnataka</p><h1>Lake map</h1><p>Locate Dalavai Lake and explore its mapped surroundings.</p></div></div>
+    <div className="field-map-layout">
+      <section className="field-map-card" aria-label="Geographic map">
+        <div className="field-map-toolbar">
+          <label>Location <select value={stage} onChange={e => { setStage(e.target.value as JourneyStop); setSelectedLocation(null) }}>{Object.entries(PLACE_ANCHORS).map(([key, anchor]) => <option value={key} key={key}>{anchor.label}</option>)}</select></label>
+          <label>Map layer <select value={layer} onChange={e => setLayer(e.target.value as MapLayer)}><option value="street">Street map (OSM)</option><option value="satellite" disabled={!SATELLITE_AVAILABLE}>Satellite{!SATELLITE_AVAILABLE ? ' (key required)' : ''}</option></select></label>
+          <label className="field-check"><input type="checkbox" checked={boundaryVisible} onChange={e => setBoundaryVisible(e.target.checked)} /> Lake outline</label>
+          <button type="button" className="field-button secondary" onClick={() => { setStage('lake'); setSelectedLocation(null); setRevision(v => v + 1) }}><RotateCcw size={16} aria-hidden="true" /> Reset</button>
         </div>
-        <nav aria-label="Lake information" className="lake-panel-tabs">
-          <button
-            aria-pressed={activePanel === 'lake'}
-            onClick={selectPanel('lake')}
-            type="button"
-          >
-            Lake
-          </button>
-          <button
-            aria-pressed={activePanel === 'observations'}
-            onClick={selectPanel('observations')}
-            type="button"
-          >
-            Observations
-          </button>
-          <button
-            aria-pressed={activePanel === 'restoration'}
-            onClick={selectPanel('restoration')}
-            type="button"
-          >
-            Restoration
-          </button>
-        </nav>
-
-        {activePanel === 'lake' && (
-          <div className="lake-panel-content">
-            <h1>Dalavai Lake</h1>
-            <p className="lake-panel-alias">Dalavayi Kere · Mysuru, Karnataka</p>
-            <p className="lake-reference">
-              Mapped reference point&nbsp; · &nbsp;12.2539° N, 76.6549° E
-              <br />
-              Not a monitoring station.
-            </p>
-            <div className="boundary-provenance">
-              <span className="boundary-swatch" aria-hidden="true" />
-              <p>
-                OSM way {DALAVAI_REFERENCE.osmWayId}, © OpenStreetMap
-                contributors under ODbL 1.0; last edited{' '}
-                {DALAVAI_BOUNDARY_SOURCE.updatedAt}. This mapped outline is not
-                a verified current shoreline.
-              </p>
-            </div>
-            <p className="source-links">
-              <a
-                href={DALAVAI_REFERENCE.osmWayUrl}
-                rel="noreferrer"
-                target="_blank"
-              >
-                OpenStreetMap way
-              </a>
-              <a
-                href={DALAVAI_REFERENCE.mapcartaUrl}
-                rel="noreferrer"
-                target="_blank"
-              >
-                Mapcarta reference
-              </a>
-            </p>
-            <p className="data-unavailable">
-              No environmental observations or restoration records are
-              connected to this frontend.
-            </p>
-          </div>
-        )}
-
-        {activePanel === 'observations' && (
-          <div className="lake-panel-content">
-            <h2>Environmental observations</h2>
-            <p className="data-unavailable">
-              This map pane does not display observations. The authenticated
-              research workspace reads actual records and their provenance.
-            </p>
-            <p className="source-links">
-              <Link to="/research">Open research workspace</Link>
-            </p>
-          </div>
-        )}
-
-        {activePanel === 'restoration' && (
-          <div className="lake-panel-content">
-            <h2>Restoration activities</h2>
-            <p className="data-unavailable">
-              This map pane does not display activities or dates. The
-              restoration register reads documented records from the backend.
-            </p>
-            <p className="source-links">
-              <Link to="/restoration">Open restoration register</Link>
-            </p>
-          </div>
-        )}
-
-        {selectedLocation && (
-          <p className="selection-status" role="status">
-            Map point selected · {selectedLocation[0].toFixed(5)}° N,{' '}
-            {selectedLocation[1].toFixed(5)}° E · not a sample
-          </p>
-        )}
-
-        <p className="map-credit">
-          {layer === 'satellite' ? (
-            <>
-              <a href="https://www.maptiler.com/copyright/" rel="noreferrer" target="_blank">
-                Imagery © MapTiler
-              </a>
-              {' · '}
-              <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">
-                © OpenStreetMap contributors
-              </a>
-            </>
-          ) : (
-            <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">
-              Street tiles © OpenStreetMap contributors
-            </a>
-          )}
-          {' · '}
-          <a href={DALAVAI_BOUNDARY_SOURCE.url} rel="noreferrer" target="_blank">
-            Boundary source
-          </a>
-        </p>
-      </aside>
-    </section>
-  )
+        <div className="field-map-frame"><GeographicMap key={revision} boundaryVisible={boundaryVisible} layer={layer} stage={stage} selectedLocation={selectedLocation} onLocationSelect={setSelectedLocation}/></div>
+      </section>
+      <aside className="field-evidence field-map-info"><MapPin size={24} aria-hidden="true" /><h2>Dalavai Lake</h2><p>Dalavayi Kere · Mysuru</p><dl><dt>Mapped reference</dt><dd>12.2539° N, 76.6549° E</dd><dt>Boundary source</dt><dd><a href={DALAVAI_REFERENCE.osmWayUrl} target="_blank" rel="noreferrer">{DALAVAI_BOUNDARY_SOURCE.name}</a></dd><dt>Last mapped edit</dt><dd>{DALAVAI_BOUNDARY_SOURCE.updatedAt}</dd></dl><p>Outline is not a surveyed current shoreline. Map selection is not a monitoring station.</p>{selectedLocation && <p className="field-selection" role="status">Selected map point: {selectedLocation[0].toFixed(5)}°, {selectedLocation[1].toFixed(5)}°</p>}<Link className="field-button secondary" to="/intelligence">Water quality <ArrowRight size={16} aria-hidden="true" /></Link><Link className="field-button secondary" to="/restoration">Restoration <ArrowRight size={16} aria-hidden="true" /></Link></aside>
+    </div>
+  </div>
 }
-
-export default LakeExplorerPage
