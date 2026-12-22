@@ -303,3 +303,6 @@ Status: Frontend build/lint passed and the actual WebGL scene was rendered and i
 - Increased workspace and navigation text/control sizing for usability. No runtime dependencies, backend or database changes.
 - Review status: source edits only; production build/lint and live desktop/mobile interaction checks remain pending on the developer machine. Do not merge until those checks are completed.
 - User confirmed the GitHub repository is intentionally public.
+
+## 22 December 2026 — 2D frontend pivot
+User rejected the 3D direction due to time and usability. The guided 3D review branch built successfully on Windows (4.07 s; a large chunk warning). A second Vite start hit an existing server lock. Replaced active 3D landing and explorer with a lightweight 2D lake overview, direct evidence links, a bounded optional map, consistent navigation and more legible data-workspace styles. Fixed the comparison form's initial busy state, and made analysis/comparison direct links select the relevant workspace tab. No new dependencies, environmental data, backend/auth/database changes. Build, lint and live visual verification of the new 2D version remain pending.
