@@ -1,6 +1,9 @@
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
 
 function SiteHeader() {
+  const { user, logout } = useAuth()
+
   return (
     <header className="floating-header">
       <NavLink aria-label="AquaRestore Intelligence overview" className="brand" to="/">
@@ -22,17 +25,29 @@ function SiteHeader() {
 
       <nav aria-label="Primary navigation" className="floating-navigation">
         <NavLink className="floating-link" end to="/">
-          Overview
+          Home
         </NavLink>
         <NavLink className="floating-link" to="/explore">
           Explore
         </NavLink>
+        <NavLink className="floating-link" to="/intelligence">
+          Intelligence
+        </NavLink>
+        <NavLink className="floating-link" to="/restoration">
+          Restoration
+        </NavLink>
         <NavLink className="floating-link" to="/research">
           Research
         </NavLink>
-        <NavLink className="floating-link" to="/sign-in">
-          Sign in
-        </NavLink>
+        {user ? (
+          <button className="floating-link" onClick={logout} type="button">
+            Sign out
+          </button>
+        ) : (
+          <NavLink className="floating-link" to="/sign-in">
+            Sign in
+          </NavLink>
+        )}
       </nav>
     </header>
   )

@@ -1,9 +1,9 @@
 # AquaRestore Intelligence — Data Sources and Evidence Register
 
 Baseline: 21 December 2026.
-This register intentionally separates discussed sources, candidates, confirmed data and synthetic test fixtures. No source has been independently retrieved or checked during preparation of this documentation; no original environmental dataset was supplied for this documentation task.
+This register intentionally separates discussed sources, candidates, confirmed data and synthetic test fixtures. No original environmental dataset was supplied, and no external environmental readings have been retrieved or checked. Geographic OSM features for visualization are documented separately below.
 
-Implementation update: 22 December 2026. Observation, analysis and comparison APIs are available, but no external environmental source has been retrieved or imported. API/test examples use synthetic values only.
+Implementation update: 22 December 2026. Observation, analysis and comparison APIs are available, but no external environmental source has been retrieved or imported. The frontend now includes cached OpenStreetMap geographic features; this does not represent water-quality evidence. API/test examples use synthetic values only.
 
 ## Pilot study
 Dalavai Lake (also referred to as Dalvoy Lake), Mysuru, Karnataka, India. Verify official naming, location, coordinates and lake boundary with authoritative evidence before importing a permanent GIS profile.
@@ -21,11 +21,34 @@ Dalavai Lake (also referred to as Dalvoy Lake), Mysuru, Karnataka, India. Verify
 | DS-07 | Sentinel-2 imagery | Future water extent and geographical observations | Candidate; no image retrieval or processing confirmed |
 | DS-08 | Rainfall observations from an appropriate documented source | Seasonal interpretation | Candidate; no verified series ingested |
 | DS-09 | Local synthetic test fixtures | Exercise restoration, observation, CSV, comparison and access-control behavior | Synthetic-only fixtures are defined in `backend/tests`; tests have not yet run in this sandbox and are excluded from real-world conclusions |
+| DS-10 | OpenStreetMap way 28207860, Dalavayi Kere | Mapped lake outline for the diorama and secondary map | Retrieved and cached in `frontend/src/data/dalavaiBoundary.ts`; OSM-mapped outline, not field-verified or a verified current shoreline |
+| DS-11 | Bounded OpenStreetMap API map extract around the lake | Nearby mapped roads, buildings, waterways and land-use context for the diorama | Retrieved and cached on 22 December 2026 from the OSM API map endpoint with bbox `76.647416,12.244383,76.662476,12.263381`; this is the public OSM map API, not Overpass. ODbL 1.0; not independently completeness-checked |
 
 ## Required provenance for every observation
 Record lake identifier, measured parameter, original value, unit, exact date or documented time resolution, measurement method/source type, source organization/document, source URL/file and relevant sampling location. The observation API stores parameter, value, unit, date, source type/name, sampling location, measurement method and notes. Historical rows may have null sampling location/method until provenance is verified; comparisons exclude unspecified locations and methods. Preserve notes and any quality flags or transformations. If dates are only monthly, do not invent exact sampling days. Missing values must remain missing rather than zero.
 
 For restoration evidence, record the actual documented start/end dates, activity description, status, source and location, plus a reference to the evidence. Do not invent a completed activity to populate a timeline.
+
+## Geographic visualization source notes
+
+The diorama's cached OSM extract is approximately 400 metres beyond the lake
+way's bounding box in each direction. It contains 289 road ways, 2 building
+footprints, 9 waterways, 1 water feature and 3 land-use/natural features.
+Attribution is © OpenStreetMap contributors, licensed under ODbL 1.0. The
+frontend links to the OSM copyright page, source extract and lake way.
+
+The public Overpass request could not be completed during implementation; the
+bounded OSM API map extract was used instead. Some returned ways have
+coordinates beyond the requested box; the renderer clips line and polygon
+features to the cache bounds. OSM coverage is incomplete. No paid imagery,
+satellite photography, elevation model, building heights/levels, or verified
+architectural model is included in the 3D scene. Procedural terrain,
+vegetation placements, untagged building heights and estimated road widths
+are explicitly illustrative. None of these map features are monitoring
+stations or environmental observations.
+
+MapTiler imagery is optional for the secondary Leaflet route only; it is not
+used to create the diorama and is not a source for scientific observations.
 
 ## Analysis safeguards
 - March 2021 versus March 2022 is a possible historical comparison only if both observations actually exist and are comparable.

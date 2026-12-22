@@ -9,7 +9,7 @@ This is a living technical record reconstructed from the development conversatio
 - SQLite for local development; consider PostgreSQL/PostGIS for later expansion.
 - Role permissions must be enforced on the backend. Public registration assigns reviewer.
 - Use transparent rules and descriptive analysis first; do not claim trained AI or scientific validation that has not happened.
-- Future design: immersive exploration of Indian forests, villages and water bodies, with 3D/cinematic navigation. Deferred until the core workflow works.
+- The initial 3D design direction was deferred until core workflows existed; the diorama is now implemented with explicit geometry and terrain limitations.
 
 ## Progress checklist
 - [x] Project directory and Python environment verified.
@@ -31,10 +31,10 @@ This is a living technical record reconstructed from the development conversatio
 - [x] Observation entry, CSV import, units/dates/source validation; automated test execution pending.
 - [x] Statistical analysis, historical comparison and recurrence indicators; automated test execution pending.
 - [ ] Assessment calculation, evidence and limitations, persistence.
-- [ ] Frontend authentication and API integration.
+- [x] Frontend authentication and API integration implemented; live-backend workflow verification remains pending.
 - [ ] Test full workflow with traceable pilot data and clearly marked synthetic fixtures if needed.
-- [ ] Optional map and report export.
-- [ ] Advanced design / immersive UI (future upgrade).
+- [x] Optional Leaflet map retained alongside the Three.js diorama.
+- [x] Immersive OSM-grounded 3D lake exploration implemented with explicit geographic approximations.
 
 ## Module 01 — Project setup
 **Status:** Verified.
@@ -243,4 +243,53 @@ Status: Implemented; automated suite added but not executed in this sandbox.
 - Assessment persistence/engine, frontend API integration, actual-source import and full regression execution remain pending.
 
 ### Next module
-Module 06 — Recovery assessment and frontend integration.
+Module 07 — Recovery assessment engine.
+
+## Module 06 — Geospatial diorama and frontend API integration
+Completion date: 22 December 2026
+
+Status: Frontend build/lint passed and the actual WebGL scene was rendered and inspected in a desktop browser. Live API workflows were not verified because the backend was not running. The user-requested recovery assessment engine remains intentionally out of scope.
+
+### Implementation
+- Replaced the map-led home page with a viewport-filling React Three Fiber diorama. Reused the existing Three.js, Fiber, Drei, Axios, Recharts, React-Leaflet and Vite dependencies; no frontend dependency was installed.
+- Used OSM way 28207860 as the lake water polygon and converted longitude/latitude into local scene coordinates at 180 metres per unit. Added cached mapped roads, two building footprints, waterways and land-use areas; line/polygon data extending beyond the local cache bounds is clipped.
+- Added illustrative low-relief terrain, vegetation placements, road widths and untagged building heights. No DEM, current satellite imagery or verified architecture is represented. Visible UI labels identify these approximations and state that the mapped lake outline is not a verified current shoreline.
+- Kept Leaflet as `/explore`. Added reduced-motion handling for camera transitions and water animation, direct keyboard-operable topic controls, orbit/zoom/reset, contextual lake/geography/water/restoration/history information and clear no-record states.
+- Added authenticated FastAPI integration for sign-in/current user, session-scoped bearer token, water-body resolution, observation list/filter/create/update, CSV import, parameter analysis/chart, date-range comparison, restoration-linked comparison, and restoration list/create/update. UI write affordances follow the backend role matrix; backend permission checks remain authoritative.
+- Added lazy route loading and responsive layout rules. The scene needs no paid imagery. MapTiler remains optional for the secondary map only.
+
+### Files created or modified
+- Created: `frontend/src/api/client.ts`, `frontend/src/auth/AuthContext.ts`, `frontend/src/auth/AuthProvider.tsx`, `frontend/src/auth/useAuth.ts`, `frontend/src/pages/ResearchWorkspacePage.tsx`, `frontend/src/pages/RestorationPage.tsx`, `frontend/src/pages/SignInPage.tsx`, `frontend/src/components/LakeDiorama.tsx`, `frontend/src/data/dioramaGeography.ts`, `frontend/src/data/dalavaiOsmFeatures.json`.
+- Modified: `frontend/src/App.tsx`, `frontend/src/App.css`, `frontend/src/components/LakeDiorama.tsx`, `frontend/src/components/SiteHeader.tsx`, `frontend/src/pages/LandingPage.tsx`, `frontend/src/pages/LakeExplorerPage.tsx`, `frontend/index.html`, `frontend/tsconfig.app.json`, `frontend/.env.example`, `frontend/README.md`, `README.md`, `docs/DATA_SOURCES.md`, `docs/DEVELOPMENT_LOG.md`.
+- Retained: `frontend/src/pages/LakeExplorerPage.tsx` as the secondary map.
+
+### Geography and provenance
+- Surrounding extract: `https://api.openstreetmap.org/api/0.6/map?bbox=76.647416,12.244383,76.662476,12.263381`, captured 22 December 2026, ODbL 1.0, © OpenStreetMap contributors.
+- Counts in the cache: 289 road ways, 2 buildings, 9 waterways, 1 water feature and 3 land/natural features.
+- The requested Overpass extraction could not be completed; the local OSM API map extract is an explicit fallback, not an Overpass response. Source links and ODbL attribution are shown in the interface.
+- No real observation, sampling station, or restoration activity was created. OSM mapped places are not observation points.
+
+### Routes and API integration
+- `/` — 3D diorama.
+- `/explore` — secondary Leaflet map.
+- `/intelligence` and `/research` — authenticated observations, CSV, statistics, time series and comparisons.
+- `/restoration` — authenticated restoration record listing and role-gated create/update.
+- `/sign-in` — FastAPI JWT login.
+- API client defaults to `http://localhost:8000/api`; override with `VITE_API_BASE_URL`. Frontend origin must match the backend CORS allowlist (`http://localhost:5173`).
+- Frontend request/response types follow the actual backend route and Pydantic source code. Live `/openapi.json` inspection and real API workflows remain unverified because the backend was not running.
+
+### Validation and observed issues
+- `npm.cmd run build` from `frontend`: passed; latest build reports a 1,155 kB minified landing chunk (318 kB gzip), a bundle-size warning to monitor.
+- `npm.cmd run lint` from `frontend`: passed without lint warnings.
+- Desktop browser: actual interactive WebGL diorama rendered; roads were initially invisible due to reversed ribbon triangle winding. Reversing the vertex order made the mapped road/waterway network visible. The initial camera was widened to show more surrounding context.
+- A DOM unmount error occurred during development while using React `Html` hotspot portals; replaced them with scene-native Three.js mesh/text hotspots. A fresh browser load no longer reported that DOM error.
+- The local Three Fiber runtime emits a dependency warning that its internal `THREE.Clock` is deprecated; the installed library owns this usage.
+- The existing Vite server was already listening at `http://localhost:5173`; a second start was correctly refused by Vite's command lock. The existing server served the current changes and was used for browser inspection.
+- Mobile responsive CSS is implemented, but a mobile viewport screenshot was not captured because the available browser tool did not expose viewport emulation.
+- The backend pytest/TestClient suite still has the previously documented sandbox interpreter blocker; it was not rerun or reported as passed.
+
+### Remaining limitations
+- Overpass response unavailable; OSM coverage is partial and not independently validated for completeness.
+- No elevation model or architectural-height data; terrain, tree instances, road widths and untagged building heights are illustrative.
+- Live API authentication, CORS, writes, analysis and restoration-comparison workflows need verification with the backend running and valid role accounts.
+- The recovery assessment engine, verified environmental datasets and frontend-specific automated tests remain pending.

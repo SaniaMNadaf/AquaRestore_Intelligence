@@ -21,4 +21,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": tr
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}

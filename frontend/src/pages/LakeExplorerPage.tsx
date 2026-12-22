@@ -95,7 +95,7 @@ function LakeExplorerPage() {
       <aside aria-label="Lake and data information" className="lake-panel">
         <div className="lake-panel-topline">
           <span className="lake-panel-index">DALAVAI / 01</span>
-          <span className="lake-data-status">No records connected</span>
+          <span className="lake-data-status">Records in workspace</span>
         </div>
         <nav aria-label="Lake information" className="lake-panel-tabs">
           <button
@@ -166,8 +166,11 @@ function LakeExplorerPage() {
           <div className="lake-panel-content">
             <h2>Environmental observations</h2>
             <p className="data-unavailable">
-              Observation data is not connected. No readings or monitoring
-              locations are shown.
+              This map pane does not display observations. The authenticated
+              research workspace reads actual records and their provenance.
+            </p>
+            <p className="source-links">
+              <Link to="/research">Open research workspace</Link>
             </p>
           </div>
         )}
@@ -176,8 +179,11 @@ function LakeExplorerPage() {
           <div className="lake-panel-content">
             <h2>Restoration activities</h2>
             <p className="data-unavailable">
-              Restoration records are not connected. No activities or dates
-              are shown.
+              This map pane does not display activities or dates. The
+              restoration register reads documented records from the backend.
+            </p>
+            <p className="source-links">
+              <Link to="/restoration">Open restoration register</Link>
             </p>
           </div>
         )}

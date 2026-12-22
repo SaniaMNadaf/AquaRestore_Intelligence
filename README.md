@@ -7,7 +7,7 @@ Documentation updated: 22 December 2026.
 Connect lake profiles, restoration activity records and dated environmental observations so that users can compare conditions over time and make transparent, evidence-based assessments. The proposed pilot is Dalavai Lake, Mysuru, Karnataka, India. The platform is not itself a physical restoration system, and does not establish restoration causality from a simple before/after comparison.
 
 ## Current status
-Local development prototype in progress. FastAPI, React, SQLite and authentication are set up. Lake management and restoration activity routes are implemented. Environmental observation entry/import, parameter statistics and evidence-limited comparisons are implemented in the backend. A pytest/TestClient suite has been added; its execution is pending because the sandbox denied access to the Python interpreter referenced by the project virtual environment. No actual Dalavai Lake observations or restoration records were added.
+Local development prototype in progress. FastAPI, React, SQLite and authentication are set up. Restoration, environmental observation, descriptive analysis and comparison APIs are available. The frontend now has a Three.js lake diorama, retains a Leaflet explorer, and connects authenticated research/restoration screens to those APIs. A pytest/TestClient suite has been added; its execution is pending because the sandbox denied access to the Python interpreter referenced by the project virtual environment. No actual Dalavai Lake observations or restoration records were added by this work.
 
 ## Technology
 - Backend: Python, FastAPI, Uvicorn, SQLAlchemy, SQLite.
@@ -15,9 +15,9 @@ Local development prototype in progress. FastAPI, React, SQLite and authenticati
 - Analysis: NumPy (existing dependency); Pandas remains available for future data workflows.
 - CSV upload: python-multipart (already used by the backend environment).
 - Tests: pytest and httpx are required to run the TestClient suite.
-- Frontend: React, TypeScript and Vite; full-screen map-led Dalavai Lake explorer, configured for MapTiler satellite imagery with an OpenStreetMap fallback.
-- Planned: Axios, React Router, Recharts and Leaflet as needed; confirm installation before use.
-- Future: immersive Indian landscape exploration and validated geospatial/satellite analysis. UI design is deferred until the functional MVP is complete.
+- Frontend: React, TypeScript and Vite; Three.js, React Three Fiber and Drei for the OSM-grounded diorama; React-Leaflet as a secondary map; Axios for API requests; Recharts for descriptive time series.
+- Existing project dependencies are reused; no frontend dependency was added for this implementation.
+- Future: verified elevation, more complete geospatial coverage, and assessment engine. The current scene is illustrative and is not a terrain model or scientific digital twin.
 
 ## Project structure
 
@@ -61,9 +61,10 @@ Open http://127.0.0.1:8000/docs for Swagger and http://127.0.0.1:8000/api/health
 Frontend — open a separate terminal when ready:
 
     cd D:\AquaRestore_Intelligence\frontend
-    npm run dev
+    Copy-Item .env.example .env.local
+    npm.cmd run dev
 
-Open http://localhost:5173/. If dependencies are missing, run npm install first. The frontend is not yet integrated with the API. Dalavai Lake's precise coordinate/boundary remains unverified, so the explorer stops at a sourced Mysuru place anchor and does not invent a lake marker. See frontend/README.md for map source and usage limits.
+Open http://localhost:5173/. Set `VITE_API_BASE_URL` in `.env.local` if the API is not at `http://localhost:8000/api`. Start the backend with `http://localhost:5173` as the frontend origin because the current FastAPI CORS allowlist is origin-specific. The main view does not require a paid imagery key. MapTiler imagery is optional for the secondary Leaflet explorer; configure `VITE_MAPTILER_KEY` only if needed. See frontend/README.md for API, geographic source, attribution, and approximation details.
 
 If the virtual environment needs to be recreated, use python -m venv .venv from the project root, then install the development dependencies in it:
 
@@ -77,7 +78,7 @@ These are unpinned development dependencies, not a reproducible lockfile.
 - Lake registration and management, restoration evidence and timeline, dated observations and CSV import.
 - Parameter validation, descriptive statistics, historical comparisons and recurrence signals with limitations.
 - Assessments: improving, deteriorating, mixed, inconclusive or insufficient data; show evidence and limitations.
-- Simple functional frontend and end-to-end tests; maps and export as time permits.
+- Interactive geographic diorama, secondary map view, API-backed sign-in, observations, analysis, comparisons and restoration records.
 - Never fabricate readings, restoration dates or current conditions. Keep satellite observations separate from laboratory measurements.
 
 ## Backend endpoints
@@ -112,7 +113,7 @@ From `D:\AquaRestore_Intelligence\backend` with the virtual environment active:
     python -m pip install pytest httpx
     python -m pytest -q tests
 
-The test configuration generates a process-local signing key and sets an in-memory URL before importing the app. Each test uses its own SQLite database under pytest's `tmp_path`, not `backend\aqurestore.db`. Fixtures are synthetic. The suite was not executed for this update: the sandbox denied access to the Python interpreter path targeted by the virtual-environment launcher. No pass/fail result is claimed.
+The test configuration generates a process-local signing key and sets an in-memory URL before importing the app. Each test uses its own SQLite database under pytest's `tmp_path`, not `backend\aqurestore.db`. Fixtures are synthetic. The backend suite was not executed for this update: the sandbox denied access to the Python interpreter path targeted by the virtual-environment launcher. No backend pass/fail result is claimed. Frontend checks are `npm.cmd run build` and `npm.cmd run lint` from `frontend`; the latest run is recorded in `docs/DEVELOPMENT_LOG.md`.
 
 ## SQLite compatibility
 
