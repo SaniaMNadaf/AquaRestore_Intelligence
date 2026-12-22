@@ -23,7 +23,7 @@ expects the frontend origin `http://localhost:5173`. The API must be running
 for authenticated records to load. Network, authentication and API validation
 errors are shown in the workspace rather than replaced with local data.
 
-The diorama does not need a paid imagery key. The `/explore` Leaflet route can
+The diorama does not need a paid imagery key. The `/map` Leaflet route can
 use MapTiler Satellite with an optional restricted browser key:
 
 1. Create a key at [MapTiler Cloud](https://cloud.maptiler.com/account/keys/).
@@ -38,10 +38,9 @@ before public deployment; do not bulk-download, prefetch, or archive tiles.
 
 ## Routes and connected features
 
-- `/` — interactive Three.js scene; orbit, zoom, reset, lake/geography/water
-  quality/restoration/history focus controls, and contextual information.
-- `/explore` — secondary Leaflet map with layer toggle, OSM lake outline,
-  direct geographic navigation and location selection.
+- `/` — guided Three.js journey with five topic stops, free exploration, camera reset and contextual links into the evidence workspace.
+- `/explore` — opens the same 3D journey at the lake stop.
+- `/map` — secondary Leaflet map with layer toggle, OSM lake outline, direct geographic navigation and location selection.
 - `/sign-in` — FastAPI JWT sign-in; the token is kept in `sessionStorage` and
   removed on sign-out.
 - `/intelligence` and `/research` — authenticated water-body selection,
